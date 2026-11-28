@@ -1,0 +1,50 @@
+name: Production CI/CD Pipeline
+
+# Trigger: Yeh pipeline kab chalegi?
+on:
+  push:
+    branches: [ "main" ]        # Jab main branch par code push ho
+  pull_request:
+    branches: [ "main" ]        # Ya jab main branch ke liye PR bane
+
+jobs:
+  # JOB 1: Continuous Integration (Testing)
+  test-code:
+    runs-on: ubuntu-latest      # GitHub ek naya Ubuntu Linux server start karega
+
+    strategy:
+      matrix:
+        node-version: [20.x]    # Node.js ke version 20 par test hoga
+
+    steps:
+      - name: 1. Repository se code download karein
+        uses: actions/checkout@v4
+
+      - name: 2. Node.js environment setup karein
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'          # Dependencies ko cache karega taaki build fast ho
+
+      - name: 3. Packages install karein
+        run: npm ci             # 'npm install' se tez aur production ke liye behtar
+
+      - name: 4. Automated Jest Tests chalayein
+        run: npm test
+
+  # JOB 2: Continuous Deployment (Live Server par bhejna)
+  deploy-to-production:
+    needs: test-code            # Yeh job TABHI chalegi jab 'test-code' pass hoga
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Live Server par Deployment Trigger karein
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" -X POST ${{ secrets.RENDER_DEPLOY_HOOK }})
+          if [ $response -eq 200 ] || [ $response -eq 201 ]; then
+            echo "Deployment successfully trigger ho gaya! Status: $response"
+          else
+            echo "Deployment fail ho gaya! Status: $response"
+            exit 1
+          fi
