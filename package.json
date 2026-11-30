@@ -4,7 +4,7 @@
   "description": "Node.js app with CI/CD",
   "main": "index.js",
   "scripts": {
-    "start": "node src/index.js",
+    "start": "node index.js",
     "test": "echo \"No tests yet\" && exit 0"
   },
   "dependencies": {
