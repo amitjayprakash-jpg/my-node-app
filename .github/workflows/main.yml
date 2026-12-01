@@ -41,7 +41,7 @@ jobs:
     steps:
       - name: Live Server par Deployment Trigger karein
         run: |
-          response=$(curl -s -o /dev/null -w "%{http_code}" -X POST ${{ secrets.https://my-node-app-gy3w.onrender.com }})
+          response=$(curl -s -o /dev/null -w "%{http_code}" -X POST ${{ secrets.https://api.render.com/deploy/srv-dc59br0u01pc73fu128g?key=ZW6zOkWbDn8 }})
           if [ $response -eq 200 ] || [ $response -eq 201 ]; then
             echo "Deployment successfully trigger ho gaya! Status: $response"
           else
