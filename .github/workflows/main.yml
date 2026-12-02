@@ -14,14 +14,14 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [20.x]    # Node.js ke version 20 par test hoga
+        node-version: [24.x]    # Node.js ke version 20 par test hoga
 
     steps:
       - name: 1. Repository se code download karein
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 2. Node.js environment setup karein
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'          # Dependencies ko cache karega taaki build fast ho
